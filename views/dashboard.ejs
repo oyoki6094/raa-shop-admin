@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de bord - RA.a shop</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <%- include('partials/header', { user, active: 'dashboard' }) %>
+  
+  <main class="main-content">
+    <h1>📊 Tableau de bord</h1>
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📁</div>
+        <div class="stat-info">
+          <h3><%= categories.length %></h3>
+          <p>Catégories</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-info">
+          <h3><%= products.length %></h3>
+          <p>Produits</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">👁️</div>
+        <div class="stat-info">
+          <h3><%= stats.views || 0 %></h3>
+          <p>Vues totales</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">💬</div>
+        <div class="stat-info">
+          <h3><%= stats.clicks || 0 %></h3>
+          <p>Clics WhatsApp</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="dashboard-section">
+      <h2>🆕 Derniers produits ajoutés</h2>
+      <div class="recent-products">
+        <% if (recentProducts.length === 0) { %>
+          <p class="empty-state">Aucun produit pour le moment</p>
+        <% } else { %>
+          <% recentProducts.forEach(product => { %>
+            <div class="product-mini">
+              <img src="<%= product.image || '/images/placeholder.jpg' %>" alt="<%= product.name %>">
+              <div class="product-mini-info">
+                <h4><%= product.name %></h4>
+                <p><%= product.price %> FCFA</p>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+    
+    <div class="dashboard-section">
+      <h2>📈 Statistiques rapides</h2>
+      <div class="quick-stats">
+        <div class="quick-stat">
+          <span>📦 Produits en stock</span>
+          <strong><%= products.filter(p => p.stock > 0).length %></strong>
+        </div>
+        <div class="quick-stat">
+          <span>⚠️ Stock faible</span>
+          <strong><%= products.filter(p => p.stock > 0 && p.stock < 5).length %></strong>
+        </div>
+        <div class="quick-stat">
+          <span>🚫 Rupture de stock</span>
+          <strong><%= products.filter(p => p.stock === 0).length %></strong>
+        </div>
+        <div class="quick-stat">
+          <span>🔥 Promotions actives</span>
+          <strong><%= products.filter(p => p.promo).length %></strong>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <%- include('partials/footer') %>
+</body>
+</html>

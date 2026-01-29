@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produits - RA.a shop</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/products.css">
+</head>
+<body>
+  <%- include('partials/header', { user, active: 'products' }) %>
+  
+  <main class="main-content">
+    <div class="page-header">
+      <h1>📦 Produits (<%= products.length %>)</h1>
+      <button class="btn-add" onclick="openAddModal()">➕ Nouveau produit</button>
+    </div>
+    
+    <div class="search-sort">
+      <input type="text" placeholder="🔍 Rechercher un produit..." id="searchProducts">
+      <select id="filterCategory">
+        <option value="">Toutes les catégories</option>
+        <% categories.forEach(cat => { %>
+          <option value="<%= cat.id %>"><%= cat.name %></option>
+        <% }) %>
+      </select>
+      <select id="sortProducts">
+        <option value="name-asc">Nom (A-Z)</option>
+        <option value="name-desc">Nom (Z-A)</option>
+        <option value="price-asc">Prix croissant</option>
+        <option value="price-desc">Prix décroissant</option>
+        <option value="date-desc">Plus récent</option>
+        <option value="date-asc">Plus ancien</option>
+      </select>
+    </div>
+    
+    <div class="products-grid" id="productsGrid">
+      <% if (products.length === 0) { %>
+        <p class="empty-state">Aucun produit. Créez-en un !</p>
+      <% } else { %>
+        <% products.forEach(product => { 
+          const category = categories.find(c => c.id === product.categoryId);
+          const stockStatus = product.stock === 0 ? 'out' : product.stock < 5 ? 'low' : 'ok';
+          const mainImg = product.mainImage || (product.images && product.images[0]) || '/images/placeholder.jpg';
+        %>
+          <div class="product-card" data-category="<%= product.categoryId %>">
+            <div class="product-image">
+              <img src="<%= mainImg %>" alt="<%= product.name %>">
+              <% if (product.promo) { %>
+                <span class="promo-badge">🔥 -<%= product.promo %>%</span>
+              <% } %>
+              <span class="stock-badge <%= stockStatus %>">
+                <%= stockStatus === 'out' ? '🚫 Épuisé' : stockStatus === 'low' ? `⚠️ ${product.stock} restant(s)` : `✅ ${product.stock} en stock` %>
+              </span>
+            </div>
+            <div class="product-info">
+              <h3><%= product.name %></h3>
+              <p class="category-tag"><%= category ? category.name : 'Sans catégorie' %></p>
+              <p class="price"><%= product.price %> FCFA</p>
+              <p class="stock">Stock: <%= product.stock %> unité(s)</p>
+              <p class="views">👁️ <%= product.views || 0 %> vues</p>
+              <% if (product.images && product.images.length > 1) { %>
+                <p class="images-count">🖼️ <%= product.images.length %> images</p>
+              <% } %>
+            </div>
+            <div class="product-actions">
+              <button class="btn-icon" onclick="editProduct('<%= product.id %>')" title="Modifier">✏️</button>
+              <button class="btn-icon" onclick="generateQR('<%= product.id %>')" title="QR Code">📱</button>
+              <button class="btn-icon btn-delete-icon" onclick="deleteProduct('<%= product.id %>', '<%= product.name %>')" title="Supprimer">🗑️</button>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </main>
+  
+  <!-- Modal Ajouter -->
+  <div class="modal" id="addModal">
+    <div class="modal-content modal-large">
+      <span class="close" onclick="closeAddModal()">&times;</span>
+      <h2>Nouveau produit</h2>
+      <form id="addProductForm" enctype="multipart/form-data">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom du produit *</label>
+            <input type="text" name="name" required>
+          </div>
+          <div class="form-group">
+            <label>Prix (FCFA) *</label>
+            <input type="number" name="price" required min="0" step="1">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Catégorie *</label>
+            <select name="categoryId" required>
+              <option value="">Sélectionner</option>
+              <% categories.forEach(cat => { %>
+                <option value="<%= cat.id %>"><%= cat.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Quantité en stock *</label>
+            <input type="number" name="stock" required min="0" value="0" step="1">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Images du produit (jusqu'à 20)</label>
+          <div class="image-upload-options">
+            <div class="upload-option">
+              <input type="file" name="images" id="imageFiles" accept="image/*" multiple>
+              <label for="imageFiles" class="upload-label">📁 Sélectionner plusieurs images (max 20)</label>
+            </div>
+            <div class="upload-option">
+              <textarea name="imageUrls" id="imageUrls" placeholder="Ou coller plusieurs URLs (une par ligne)" rows="3"></textarea>
+            </div>
+          </div>
+          <div id="imagePreview" class="image-preview-grid"></div>
+        </div>
+        
+        <div class="form-group">
+          <label>Promotion (optionnel)</label>
+          <input type="number" name="promo" min="0" max="100" placeholder="% de réduction">
+        </div>
+        
+        <button type="submit" class="btn-primary">Créer le produit</button>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal Modifier -->
+  <div class="modal" id="editModal">
+    <div class="modal-content modal-large">
+      <span class="close" onclick="closeEditModal()">&times;</span>
+      <h2>Modifier le produit</h2>
+      <form id="editProductForm" enctype="multipart/form-data">
+        <input type="hidden" id="editProductId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom du produit *</label>
+            <input type="text" id="editName" required>
+          </div>
+          <div class="form-group">
+            <label>Prix (FCFA) *</label>
+            <input type="number" id="editPrice" required min="0" step="1">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Catégorie *</label>
+            <select id="editCategory" required>
+              <% categories.forEach(cat => { %>
+                <option value="<%= cat.id %>"><%= cat.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Quantité en stock *</label>
+            <input type="number" id="editStock" required min="0" step="1">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Ajouter plus d'images</label>
+          <div class="image-upload-options">
+            <div class="upload-option">
+              <input type="file" id="editImageFiles" accept="image/*" multiple>
+              <label for="editImageFiles" class="upload-label">📁 Ajouter des images</label>
+            </div>
+            <div class="upload-option">
+              <textarea id="editImageUrls" placeholder="Ou coller plusieurs URLs (une par ligne)" rows="3"></textarea>
+            </div>
+          </div>
+          <div id="editImagePreview" class="image-preview-grid"></div>
+        </div>
+        
+        <div class="form-group">
+          <label>Promotion (optionnel)</label>
+          <input type="number" id="editPromo" min="0" max="100" placeholder="% de réduction">
+        </div>
+        
+        <button type="submit" class="btn-primary">Enregistrer</button>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal QR Code -->
+  <div class="modal" id="qrModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeQRModal()">&times;</span>
+      <h2>QR Code du produit</h2>
+      <div id="qrCodeContainer" style="text-align: center; padding: 20px;"></div>
+      <button onclick="downloadQR()" class="btn-primary">📥 Télécharger</button>
+    </div>
+  </div>
+  
+  <%- include('partials/footer') %>
+  
+  <script src="/js/products.js"></script>
+</body>
+</html>

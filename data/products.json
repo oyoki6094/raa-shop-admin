@@ -1,0 +1,111 @@
+[
+  {
+    "id": "1769103371723",
+    "name": "pret",
+    "price": 11,
+    "categoryId": "1769103301524",
+    "images": [
+      "/uploads/1769103371345-lrjcdbh6t.jpg",
+      "/uploads/1769103371379-olaz2yd6h.jpg",
+      "/uploads/1769103371410-hbmr8qc54.jpg",
+      "/uploads/1769103371414-hdwg8fg4a.jpg",
+      "/uploads/1769103371442-9zksgkvpc.jpg",
+      "/uploads/1769103371477-q9qdb4iz6.jpg",
+      "/uploads/1769103371480-xl9lmu5g0.jpg",
+      "/uploads/1769103371554-bkyvp7gyg.jpg",
+      "/uploads/1769103371556-of3qtou3j.jpg",
+      "/uploads/1769103371620-i957v6e7n.jpg",
+      "/uploads/1769103371648-mozlxcmm5.jpg",
+      "/uploads/1769103371652-dx6x25dyw.jpg"
+    ],
+    "mainImage": "/uploads/1769103371345-lrjcdbh6t.jpg",
+    "stock": 0,
+    "promo": null,
+    "views": 0,
+    "createdAt": "2026-01-22T17:36:11.723Z"
+  },
+  {
+    "id": "1769103456441",
+    "name": "q",
+    "price": 0,
+    "categoryId": "1769103320553",
+    "images": [
+      "/uploads/1769103456412-l07afic5s.jpg"
+    ],
+    "mainImage": "/uploads/1769103456412-l07afic5s.jpg",
+    "stock": 0,
+    "promo": null,
+    "views": 0,
+    "createdAt": "2026-01-22T17:37:36.441Z"
+  },
+  {
+    "id": "1769103528743",
+    "name": "q",
+    "price": 3,
+    "categoryId": "1769103301524",
+    "images": [
+      "/uploads/1769103528714-qi2zv9kds.jpg"
+    ],
+    "mainImage": "/uploads/1769103528714-qi2zv9kds.jpg",
+    "stock": 2,
+    "promo": null,
+    "views": 0,
+    "createdAt": "2026-01-22T17:38:48.743Z"
+  },
+  {
+    "id": "1769103553750",
+    "name": "org",
+    "price": 111,
+    "categoryId": "1769103301524",
+    "images": [
+      "/uploads/1769103553722-gr24kyizd.jpg"
+    ],
+    "mainImage": "/uploads/1769103553722-gr24kyizd.jpg",
+    "stock": 0,
+    "promo": null,
+    "views": 0,
+    "createdAt": "2026-01-22T17:39:13.750Z"
+  },
+  {
+    "id": "1769103588732",
+    "name": "sss",
+    "price": 4,
+    "categoryId": "1769103301524",
+    "images": [
+      "/uploads/1769103588701-7in3lpocg.jpg"
+    ],
+    "mainImage": "/uploads/1769103588701-7in3lpocg.jpg",
+    "stock": 0,
+    "promo": null,
+    "views": 0,
+    "createdAt": "2026-01-22T17:39:48.732Z"
+  },
+  {
+    "id": "1769681838091",
+    "name": "brésilienne",
+    "price": 12000,
+    "categoryId": "1769681624466",
+    "images": [
+      "/uploads/1769681838079-8rm17lesh.png"
+    ],
+    "mainImage": "/uploads/1769681838079-8rm17lesh.png",
+    "stock": 15,
+    "promo": 100,
+    "views": 1,
+    "createdAt": "2026-01-29T10:17:18.092Z"
+  },
+  {
+    "id": "1769709820603",
+    "name": "azerty",
+    "price": 2122,
+    "categoryId": "1769681624466",
+    "images": [
+      "/uploads/1769709820598-48h1t2nxq.png"
+    ],
+    "mainImage": "/uploads/1769709820598-48h1t2nxq.png",
+    "stock": 12,
+    "promo": null,
+    "views": 0,
+    "createdAt": "2026-01-29T18:03:40.603Z"
+  }
+]

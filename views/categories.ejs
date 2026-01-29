@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catégories - RA.a shop</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/categories.css">
+</head>
+<body>
+  <%- include('partials/header', { user, active: 'categories' }) %>
+  
+  <main class="main-content">
+    <div class="page-header">
+      <h1>📁 Catégories (<%= categories.length %>)</h1>
+      <button class="btn-add" onclick="openAddModal()">➕ Nouvelle catégorie</button>
+    </div>
+    
+    <div class="search-sort">
+      <input type="text" placeholder="🔍 Rechercher une catégorie..." id="searchCategories">
+      <select id="sortCategories">
+        <option value="name-asc">Nom (A-Z)</option>
+        <option value="name-desc">Nom (Z-A)</option>
+        <option value="date-desc">Plus récent</option>
+        <option value="date-asc">Plus ancien</option>
+      </select>
+    </div>
+    
+    <div class="categories-grid" id="categoriesGrid">
+      <% if (categories.length === 0) { %>
+        <p class="empty-state">Aucune catégorie. Créez-en une !</p>
+      <% } else { %>
+        <% categories.forEach(category => { %>
+          <div class="category-card">
+            <div class="category-image">
+              <img src="<%= category.coverImage || '/images/placeholder.jpg' %>" alt="<%= category.name %>">
+              <div class="product-count-badge"><%= category.productCount || 0 %> produits</div>
+            </div>
+            <div class="category-info">
+              <h3><%= category.name %></h3>
+              <p><%= new Date(category.createdAt).toLocaleDateString('fr-FR') %></p>
+            </div>
+            <div class="category-actions">
+              <button class="btn-view" onclick="viewProducts('<%= category.id %>')" title="Voir les produits">👁️</button>
+              <button class="btn-edit" onclick="editCategory('<%= category.id %>', '<%= category.name %>')" title="Modifier">✏️</button>
+              <button class="btn-delete" onclick="deleteCategory('<%= category.id %>', '<%= category.name %>', <%= category.productCount || 0 %>)" title="Supprimer">🗑️</button>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </main>
+  
+  <!-- Modal Ajouter -->
+  <div class="modal" id="addModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeAddModal()">&times;</span>
+      <h2>Nouvelle catégorie</h2>
+      <form id="addCategoryForm">
+        <div class="form-group">
+          <label>Nom de la catégorie</label>
+          <input type="text" name="name" required>
+        </div>
+        <button type="submit" class="btn-primary">Créer</button>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal Modifier -->
+  <div class="modal" id="editModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeEditModal()">&times;</span>
+      <h2>Modifier catégorie</h2>
+      <form id="editCategoryForm">
+        <input type="hidden" id="editCategoryId">
+        <div class="form-group">
+          <label>Nom de la catégorie</label>
+          <input type="text" id="editCategoryName" required>
+        </div>
+        <button type="submit" class="btn-primary">Modifier</button>
+      </form>
+    </div>
+  </div>
+  
+  <%- include('partials/footer') %>
+  
+  <script src="/js/categories.js"></script>
+</body>
+</html>
