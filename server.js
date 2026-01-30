@@ -8,6 +8,14 @@ const axios = require('axios');
 const QRCode = require('qrcode');
 const cors = require('cors');
 
+// --- AJOUT SUPABASE ---
+const { createClient } = require('@supabase/supabase-js');
+const supabase = createClient(
+  process.env.SUPABASE_URL, // Colle ici ton URL Supabase
+  process.env.SUPABASE_KEY  // Colle ici ta clé API Supabase
+);
+// --- FIN AJOUT SUPABASE ---
+
 const app = express();
 const PORT = 3000;
 
@@ -66,6 +74,7 @@ const requireAuth = (req, res, next) => {
 
 app.get('/', (req, res) => res.redirect('/login'));
 
+// --------------------- LOGIN / REGISTER ---------------------
 app.get('/login', (req, res) => {
   if (req.session.userId) return res.redirect('/dashboard');
   res.render('login');
@@ -138,6 +147,7 @@ app.post('/logout', (req, res) => {
   res.redirect('/login');
 });
 
+// --------------------- DASHBOARD ---------------------
 app.get('/dashboard', requireAuth, (req, res) => {
   const categories = readJSON(categoriesFile);
   const products = readJSON(productsFile);
@@ -148,6 +158,7 @@ app.get('/dashboard', requireAuth, (req, res) => {
   res.render('dashboard', { user, categories, products, stats, recentProducts });
 });
 
+// --------------------- CATEGORIES ---------------------
 app.get('/categories', requireAuth, (req, res) => {
   const users = readJSON(usersFile);
   const user = users.find(u => u.id === req.session.userId);
@@ -196,6 +207,7 @@ app.delete('/categories/:id', requireAuth, (req, res) => {
   res.json({ success: true });
 });
 
+// --------------------- PRODUCTS ---------------------
 app.get('/products', requireAuth, (req, res) => {
   const users = readJSON(usersFile);
   const user = users.find(u => u.id === req.session.userId);
@@ -248,6 +260,7 @@ app.post('/products', requireAuth, upload.array('images', 20), async (req, res) 
   }
 });
 
+// --------------------- UPDATE / DELETE PRODUCTS ---------------------
 app.put('/products/:id', requireAuth, upload.array('images', 20), async (req, res) => {
   try {
     const products = readJSON(productsFile);
@@ -309,6 +322,7 @@ app.delete('/products/:id', requireAuth, (req, res) => {
   res.json({ success: true });
 });
 
+// --------------------- QR CODES ---------------------
 app.post('/products/:id/qr', requireAuth, async (req, res) => {
   const products = readJSON(productsFile);
   const product = products.find(p => p.id === req.params.id);
@@ -322,6 +336,7 @@ app.post('/products/:id/qr', requireAuth, async (req, res) => {
   }
 });
 
+// --------------------- SETTINGS ---------------------
 app.get('/settings', requireAuth, (req, res) => {
   const users = readJSON(usersFile);
   const user = users.find(u => u.id === req.session.userId);
@@ -342,6 +357,7 @@ app.get('/about', requireAuth, (req, res) => {
   res.render('about', { user });
 });
 
+// --------------------- API ---------------------
 app.get('/api/categories', (req, res) => {
   const categories = readJSON(categoriesFile);
   const products = readJSON(productsFile);
@@ -381,6 +397,7 @@ app.post('/api/stats/view', (req, res) => {
   res.json({ success: true });
 });
 
+// --------------------- LISTEN ---------------------
 app.listen(PORT, () => {
   console.log(`\n✅ Admin: http://localhost:${PORT}`);
   console.log(`🌐 Public: http://localhost:8080\n`);
